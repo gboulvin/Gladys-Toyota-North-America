@@ -1,0 +1,810 @@
+{
+  "manifest_version": 1,
+  "type": "device",
+  "name": "Toyota North America",
+  "description": {
+    "en": "Control your Toyota (US, Canada): locks, remote start, fuel, tires, charge.",
+    "fr": "Pilotez votre Toyota (USA, Canada) : verrous, démarrage à distance, carburant, pneus.",
+    "de": "Steuern Sie Ihren Toyota (USA, Kanada): Schlösser, Fernstart, Tank, Reifen, Laden.",
+    "es": "Controle su Toyota (EE. UU., Canadá): cierres, arranque remoto, combustible, carga."
+  },
+  "version": "0.0.0",
+  "docker_image": "ghcr.io/gboulvin/gladys-toyota-north-america:0.0.0",
+  "gladys_version": ">=5.3.0",
+  "cover_image": "https://raw.githubusercontent.com/gboulvin/Gladys-Toyota-North-America/main/cover.png",
+  "categories": ["vehicles", "security"],
+  "transports": ["cloud"],
+  "countries": ["US", "CA"],
+  "keywords": [
+    "toyota",
+    "toyota app",
+    "remote connect",
+    "rav4",
+    "prius",
+    "camry",
+    "tacoma",
+    "tundra",
+    "highlander",
+    "bz4x"
+  ],
+  "config_schema": [
+    {
+      "key": "intro",
+      "type": "section",
+      "label": {
+        "en": "Toyota account",
+        "fr": "Compte Toyota",
+        "de": "Toyota-Konto",
+        "es": "Cuenta Toyota"
+      },
+      "description": {
+        "en": "Use the account of the Toyota app (United States and Canada only). 1) Type your email and password, then save. 2) Click \"Sign in — step 1\": Toyota sends you a verification code. 3) Type it in \"Sign in — step 2\". Your vehicles then appear in the Discovery tab. Locks, remote start and door status need an active Remote Connect subscription.",
+        "fr": "Utilisez le compte de l'application Toyota (États-Unis et Canada uniquement). 1) Saisissez votre e-mail et votre mot de passe, puis enregistrez. 2) Cliquez sur « Connexion — étape 1 » : Toyota vous envoie un code de vérification. 3) Saisissez-le dans « Connexion — étape 2 ». Vos véhicules apparaissent alors dans l'onglet Découverte. Les verrous, le démarrage à distance et l'état des portes nécessitent un abonnement Remote Connect actif.",
+        "de": "Verwenden Sie das Konto der Toyota-App (nur USA und Kanada). 1) Geben Sie E-Mail und Passwort ein und speichern Sie. 2) Klicken Sie auf „Anmeldung — Schritt 1“: Toyota sendet Ihnen einen Bestätigungscode. 3) Geben Sie ihn in „Anmeldung — Schritt 2“ ein. Ihre Fahrzeuge erscheinen dann im Reiter Erkennung. Schlösser, Fernstart und Türstatus erfordern ein aktives Remote-Connect-Abonnement.",
+        "es": "Use la cuenta de la aplicación Toyota (solo Estados Unidos y Canadá). 1) Introduzca su correo y contraseña y guarde. 2) Pulse «Inicio de sesión — paso 1»: Toyota le envía un código de verificación. 3) Introdúzcalo en «Inicio de sesión — paso 2». Sus vehículos aparecerán en la pestaña Descubrimiento. Los cierres, el arranque remoto y el estado de las puertas requieren una suscripción Remote Connect activa."
+      },
+      "links": [
+        {
+          "url": "https://www.toyota.com/connected-services/",
+          "label": {
+            "en": "Toyota connected services",
+            "fr": "Services connectés Toyota",
+            "de": "Toyota Connected Services",
+            "es": "Servicios conectados de Toyota"
+          }
+        }
+      ]
+    },
+    {
+      "key": "username",
+      "type": "string",
+      "label": {
+        "en": "Toyota account email",
+        "fr": "E-mail du compte Toyota",
+        "de": "E-Mail des Toyota-Kontos",
+        "es": "Correo de la cuenta Toyota"
+      },
+      "placeholder": {
+        "en": "e.g. jane@example.com",
+        "fr": "ex. jeanne@exemple.com",
+        "de": "z. B. jana@beispiel.de",
+        "es": "p. ej. juana@ejemplo.com"
+      },
+      "required": true
+    },
+    {
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Toyota account password",
+        "fr": "Mot de passe du compte Toyota",
+        "de": "Passwort des Toyota-Kontos",
+        "es": "Contraseña de la cuenta Toyota"
+      },
+      "required": true
+    },
+    {
+      "key": "unit_system",
+      "type": "select",
+      "label": {
+        "en": "Units",
+        "fr": "Unités",
+        "de": "Einheiten",
+        "es": "Unidades"
+      },
+      "description": {
+        "en": "Miles and psi, or kilometers and kPa. After a change, update the vehicles from the Discovery tab.",
+        "fr": "Miles et psi, ou kilomètres et kPa. Après un changement, mettez à jour les véhicules depuis l'onglet Découverte.",
+        "de": "Meilen und psi oder Kilometer und kPa. Aktualisieren Sie nach einer Änderung die Fahrzeuge im Reiter Erkennung.",
+        "es": "Millas y psi, o kilómetros y kPa. Tras un cambio, actualice los vehículos desde la pestaña Descubrimiento."
+      },
+      "required": false,
+      "default": "imperial",
+      "options": [
+        {
+          "value": "imperial",
+          "label": {
+            "en": "Imperial (mi, psi)",
+            "fr": "Impérial (mi, psi)",
+            "de": "Imperial (mi, psi)",
+            "es": "Imperial (mi, psi)"
+          }
+        },
+        {
+          "value": "metric",
+          "label": {
+            "en": "Metric (km, kPa)",
+            "fr": "Métrique (km, kPa)",
+            "de": "Metrisch (km, kPa)",
+            "es": "Métrico (km, kPa)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "poll_frequency",
+      "type": "number",
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
+      "description": {
+        "en": "How often each vehicle is read, in seconds (5 minutes minimum: Toyota throttles faster accounts).",
+        "fr": "Fréquence de lecture de chaque véhicule, en secondes (5 minutes minimum : Toyota limite les comptes plus rapides).",
+        "de": "Wie oft jedes Fahrzeug gelesen wird, in Sekunden (mindestens 5 Minuten: Toyota drosselt schnellere Konten).",
+        "es": "Frecuencia de lectura de cada vehículo, en segundos (mínimo 5 minutos: Toyota limita las cuentas más rápidas)."
+      },
+      "required": false,
+      "default": 600,
+      "min": 300,
+      "max": 3600
+    },
+    {
+      "key": "low_level_threshold",
+      "type": "number",
+      "label": {
+        "en": "Low fuel / battery threshold (%)",
+        "fr": "Seuil carburant / batterie bas (%)",
+        "de": "Schwelle niedriger Tank / Akku (%)",
+        "es": "Umbral de combustible / batería bajo (%)"
+      },
+      "description": {
+        "en": "Below this level, the \"Low fuel\" and \"Low battery\" scene triggers fire.",
+        "fr": "Sous ce niveau, les déclencheurs de scène « Carburant bas » et « Batterie basse » se déclenchent.",
+        "de": "Unter diesem Wert lösen die Szenen-Auslöser „Wenig Kraftstoff“ und „Akku schwach“ aus.",
+        "es": "Por debajo de este nivel, se activan los disparadores de escena «Combustible bajo» y «Batería baja»."
+      },
+      "required": false,
+      "default": 15,
+      "min": 1,
+      "max": 90
+    }
+  ],
+  "actions": [
+    {
+      "key": "send_code",
+      "label": {
+        "en": "Sign in — step 1: send a code",
+        "fr": "Connexion — étape 1 : envoyer un code",
+        "de": "Anmeldung — Schritt 1: Code senden",
+        "es": "Inicio de sesión — paso 1: enviar un código"
+      },
+      "description": {
+        "en": "Signs in with the saved email and password; Toyota sends you a verification code.",
+        "fr": "Se connecte avec l'e-mail et le mot de passe enregistrés ; Toyota vous envoie un code de vérification.",
+        "de": "Meldet sich mit der gespeicherten E-Mail und dem Passwort an; Toyota sendet Ihnen einen Bestätigungscode.",
+        "es": "Inicia sesión con el correo y la contraseña guardados; Toyota le envía un código de verificación."
+      },
+      "timeout_seconds": 60
+    },
+    {
+      "key": "verify_code",
+      "label": {
+        "en": "Sign in — step 2: verify the code",
+        "fr": "Connexion — étape 2 : valider le code",
+        "de": "Anmeldung — Schritt 2: Code bestätigen",
+        "es": "Inicio de sesión — paso 2: validar el código"
+      },
+      "timeout_seconds": 60,
+      "fields": [
+        {
+          "key": "code",
+          "type": "string",
+          "label": {
+            "en": "Verification code",
+            "fr": "Code de vérification",
+            "de": "Bestätigungscode",
+            "es": "Código de verificación"
+          },
+          "placeholder": {
+            "en": "e.g. 123456",
+            "fr": "ex. 123456",
+            "de": "z. B. 123456",
+            "es": "p. ej. 123456"
+          },
+          "required": true
+        }
+      ]
+    },
+    {
+      "key": "refresh",
+      "label": {
+        "en": "Refresh the vehicles now",
+        "fr": "Rafraîchir les véhicules maintenant",
+        "de": "Fahrzeuge jetzt aktualisieren",
+        "es": "Actualizar los vehículos ahora"
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "key": "sign_out",
+      "label": {
+        "en": "Sign out",
+        "fr": "Se déconnecter",
+        "de": "Abmelden",
+        "es": "Cerrar sesión"
+      },
+      "timeout_seconds": 15
+    }
+  ],
+  "scene_triggers": [
+    {
+      "key": "lock_changed",
+      "label": {
+        "en": "Vehicle locked or unlocked",
+        "fr": "Véhicule verrouillé ou déverrouillé",
+        "de": "Fahrzeug ver- oder entriegelt",
+        "es": "Vehículo cerrado o abierto"
+      },
+      "description": {
+        "en": "The doors of a Toyota were locked or unlocked (Remote Connect).",
+        "fr": "Les portes d'une Toyota ont été verrouillées ou déverrouillées (Remote Connect).",
+        "de": "Die Türen eines Toyota wurden ver- oder entriegelt (Remote Connect).",
+        "es": "Las puertas de un Toyota se cerraron o abrieron (Remote Connect)."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Vehicle", "fr": "Véhicule", "de": "Fahrzeug", "es": "Vehículo" }
+        },
+        {
+          "key": "state",
+          "type": "multi_select",
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          },
+          "options": [
+            {
+              "value": "locked",
+              "label": { "en": "Locked", "fr": "Verrouillé", "de": "Verriegelt", "es": "Cerrado" }
+            },
+            {
+              "value": "unlocked",
+              "label": {
+                "en": "Unlocked",
+                "fr": "Déverrouillé",
+                "de": "Entriegelt",
+                "es": "Abierto"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "state",
+          "type": "string",
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          }
+        },
+        {
+          "key": "vehicle",
+          "type": "string",
+          "label": {
+            "en": "Vehicle name",
+            "fr": "Nom du véhicule",
+            "de": "Fahrzeugname",
+            "es": "Nombre del vehículo"
+          }
+        }
+      ]
+    },
+    {
+      "key": "engine_changed",
+      "label": {
+        "en": "Remote engine started or stopped",
+        "fr": "Moteur démarré ou arrêté à distance",
+        "de": "Motor per Fernstart gestartet oder gestoppt",
+        "es": "Motor arrancado o detenido a distancia"
+      },
+      "description": {
+        "en": "The remote engine start of a Toyota started or stopped.",
+        "fr": "Le démarrage à distance d'une Toyota a démarré ou s'est arrêté.",
+        "de": "Der Fernstart eines Toyota wurde gestartet oder gestoppt.",
+        "es": "El arranque remoto de un Toyota se inició o se detuvo."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Vehicle", "fr": "Véhicule", "de": "Fahrzeug", "es": "Vehículo" }
+        },
+        {
+          "key": "state",
+          "type": "multi_select",
+          "label": { "en": "Engine", "fr": "Moteur", "de": "Motor", "es": "Motor" },
+          "options": [
+            {
+              "value": "started",
+              "label": { "en": "Started", "fr": "Démarré", "de": "Gestartet", "es": "Arrancado" }
+            },
+            {
+              "value": "stopped",
+              "label": { "en": "Stopped", "fr": "Arrêté", "de": "Gestoppt", "es": "Detenido" }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "state",
+          "type": "string",
+          "label": { "en": "Engine", "fr": "Moteur", "de": "Motor", "es": "Motor" }
+        },
+        {
+          "key": "vehicle",
+          "type": "string",
+          "label": {
+            "en": "Vehicle name",
+            "fr": "Nom du véhicule",
+            "de": "Fahrzeugname",
+            "es": "Nombre del vehículo"
+          }
+        }
+      ]
+    },
+    {
+      "key": "charging_changed",
+      "label": {
+        "en": "Charging started or stopped",
+        "fr": "Charge démarrée ou arrêtée",
+        "de": "Laden gestartet oder beendet",
+        "es": "Carga iniciada o detenida"
+      },
+      "description": {
+        "en": "A plug-in hybrid or electric Toyota started or stopped charging.",
+        "fr": "Une Toyota hybride rechargeable ou électrique a commencé ou arrêté de charger.",
+        "de": "Ein Plug-in-Hybrid oder Elektro-Toyota hat das Laden begonnen oder beendet.",
+        "es": "Un Toyota híbrido enchufable o eléctrico empezó o dejó de cargar."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Vehicle", "fr": "Véhicule", "de": "Fahrzeug", "es": "Vehículo" }
+        },
+        {
+          "key": "state",
+          "type": "multi_select",
+          "label": { "en": "Charge", "fr": "Charge", "de": "Laden", "es": "Carga" },
+          "options": [
+            {
+              "value": "started",
+              "label": { "en": "Started", "fr": "Démarrée", "de": "Gestartet", "es": "Iniciada" }
+            },
+            {
+              "value": "stopped",
+              "label": { "en": "Stopped", "fr": "Arrêtée", "de": "Beendet", "es": "Detenida" }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "state",
+          "type": "string",
+          "label": { "en": "Charge", "fr": "Charge", "de": "Laden", "es": "Carga" }
+        },
+        {
+          "key": "battery_level",
+          "type": "number",
+          "label": {
+            "en": "Battery level (%)",
+            "fr": "Niveau de batterie (%)",
+            "de": "Akkustand (%)",
+            "es": "Nivel de batería (%)"
+          }
+        },
+        {
+          "key": "vehicle",
+          "type": "string",
+          "label": {
+            "en": "Vehicle name",
+            "fr": "Nom du véhicule",
+            "de": "Fahrzeugname",
+            "es": "Nombre del vehículo"
+          }
+        }
+      ]
+    },
+    {
+      "key": "low_fuel",
+      "label": {
+        "en": "Low fuel",
+        "fr": "Carburant bas",
+        "de": "Wenig Kraftstoff",
+        "es": "Combustible bajo"
+      },
+      "description": {
+        "en": "The fuel level went below the threshold of the configuration.",
+        "fr": "Le niveau de carburant est passé sous le seuil de la configuration.",
+        "de": "Der Tankfüllstand ist unter die Schwelle der Konfiguration gefallen.",
+        "es": "El nivel de combustible bajó del umbral de la configuración."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Vehicle", "fr": "Véhicule", "de": "Fahrzeug", "es": "Vehículo" }
+        }
+      ],
+      "variables": [
+        {
+          "key": "fuel_level",
+          "type": "number",
+          "label": {
+            "en": "Fuel level (%)",
+            "fr": "Niveau de carburant (%)",
+            "de": "Tankfüllstand (%)",
+            "es": "Nivel de combustible (%)"
+          }
+        },
+        {
+          "key": "range",
+          "type": "number",
+          "label": {
+            "en": "Range (mi or km)",
+            "fr": "Autonomie (mi ou km)",
+            "de": "Reichweite (mi oder km)",
+            "es": "Autonomía (mi o km)"
+          }
+        },
+        {
+          "key": "vehicle",
+          "type": "string",
+          "label": {
+            "en": "Vehicle name",
+            "fr": "Nom du véhicule",
+            "de": "Fahrzeugname",
+            "es": "Nombre del vehículo"
+          }
+        }
+      ]
+    },
+    {
+      "key": "low_battery",
+      "label": {
+        "en": "Low battery",
+        "fr": "Batterie basse",
+        "de": "Akku schwach",
+        "es": "Batería baja"
+      },
+      "description": {
+        "en": "The battery of a plug-in hybrid or electric Toyota went below the threshold.",
+        "fr": "La batterie d'une Toyota hybride rechargeable ou électrique est passée sous le seuil.",
+        "de": "Der Akku eines Plug-in-Hybrid- oder Elektro-Toyota ist unter die Schwelle gefallen.",
+        "es": "La batería de un Toyota híbrido enchufable o eléctrico bajó del umbral."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Vehicle", "fr": "Véhicule", "de": "Fahrzeug", "es": "Vehículo" }
+        }
+      ],
+      "variables": [
+        {
+          "key": "battery_level",
+          "type": "number",
+          "label": {
+            "en": "Battery level (%)",
+            "fr": "Niveau de batterie (%)",
+            "de": "Akkustand (%)",
+            "es": "Nivel de batería (%)"
+          }
+        },
+        {
+          "key": "range",
+          "type": "number",
+          "label": {
+            "en": "Electric range (mi or km)",
+            "fr": "Autonomie électrique (mi ou km)",
+            "de": "Elektrische Reichweite (mi oder km)",
+            "es": "Autonomía eléctrica (mi o km)"
+          }
+        },
+        {
+          "key": "vehicle",
+          "type": "string",
+          "label": {
+            "en": "Vehicle name",
+            "fr": "Nom du véhicule",
+            "de": "Fahrzeugname",
+            "es": "Nombre del vehículo"
+          }
+        }
+      ]
+    }
+  ],
+  "scene_actions": [
+    {
+      "key": "remote_command",
+      "label": {
+        "en": "Send a command to a Toyota",
+        "fr": "Envoyer une commande à une Toyota",
+        "de": "Befehl an einen Toyota senden",
+        "es": "Enviar una orden a un Toyota"
+      },
+      "description": {
+        "en": "Lock, unlock, remote start, hazard lights or status refresh (Remote Connect).",
+        "fr": "Verrouiller, déverrouiller, démarrer à distance, feux de détresse ou rafraîchissement (Remote Connect).",
+        "de": "Ver-/Entriegeln, Fernstart, Warnblinker oder Statusaktualisierung (Remote Connect).",
+        "es": "Cerrar, abrir, arranque remoto, luces de emergencia o actualización (Remote Connect)."
+      },
+      "timeout_seconds": 60,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Vehicle", "fr": "Véhicule", "de": "Fahrzeug", "es": "Vehículo" },
+          "required": true
+        },
+        {
+          "key": "command",
+          "type": "select",
+          "label": { "en": "Command", "fr": "Commande", "de": "Befehl", "es": "Orden" },
+          "required": true,
+          "options": [
+            {
+              "value": "lock",
+              "label": {
+                "en": "Lock the doors",
+                "fr": "Verrouiller les portes",
+                "de": "Türen verriegeln",
+                "es": "Cerrar las puertas"
+              }
+            },
+            {
+              "value": "unlock",
+              "label": {
+                "en": "Unlock the doors",
+                "fr": "Déverrouiller les portes",
+                "de": "Türen entriegeln",
+                "es": "Abrir las puertas"
+              }
+            },
+            {
+              "value": "engine_start",
+              "label": {
+                "en": "Start the engine",
+                "fr": "Démarrer le moteur",
+                "de": "Motor starten",
+                "es": "Arrancar el motor"
+              }
+            },
+            {
+              "value": "engine_stop",
+              "label": {
+                "en": "Stop the engine",
+                "fr": "Arrêter le moteur",
+                "de": "Motor stoppen",
+                "es": "Detener el motor"
+              }
+            },
+            {
+              "value": "hazards_on",
+              "label": {
+                "en": "Hazard lights on",
+                "fr": "Allumer les feux de détresse",
+                "de": "Warnblinker ein",
+                "es": "Encender luces de emergencia"
+              }
+            },
+            {
+              "value": "hazards_off",
+              "label": {
+                "en": "Hazard lights off",
+                "fr": "Éteindre les feux de détresse",
+                "de": "Warnblinker aus",
+                "es": "Apagar luces de emergencia"
+              }
+            },
+            {
+              "value": "refresh",
+              "label": {
+                "en": "Refresh the status",
+                "fr": "Rafraîchir l'état",
+                "de": "Status aktualisieren",
+                "es": "Actualizar el estado"
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "key": "success",
+          "type": "boolean",
+          "label": {
+            "en": "Command sent",
+            "fr": "Commande envoyée",
+            "de": "Befehl gesendet",
+            "es": "Orden enviada"
+          }
+        }
+      ]
+    },
+    {
+      "key": "get_status",
+      "label": {
+        "en": "Get the status of a Toyota",
+        "fr": "Lire l'état d'une Toyota",
+        "de": "Status eines Toyota abrufen",
+        "es": "Leer el estado de un Toyota"
+      },
+      "description": {
+        "en": "Makes locks, doors, fuel, battery, range and position available to the next actions.",
+        "fr": "Rend verrous, portes, carburant, batterie, autonomie et position disponibles aux actions suivantes.",
+        "de": "Stellt Schlösser, Türen, Tank, Akku, Reichweite und Position den nächsten Aktionen bereit.",
+        "es": "Pone cierres, puertas, combustible, batería, autonomía y posición a disposición de las acciones siguientes."
+      },
+      "timeout_seconds": 60,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Vehicle", "fr": "Véhicule", "de": "Fahrzeug", "es": "Vehículo" },
+          "required": true
+        },
+        {
+          "key": "refresh",
+          "type": "boolean",
+          "label": {
+            "en": "Read the vehicle again first",
+            "fr": "Relire le véhicule d'abord",
+            "de": "Fahrzeug zuerst neu lesen",
+            "es": "Leer el vehículo de nuevo primero"
+          },
+          "default": false
+        }
+      ],
+      "outputs": [
+        {
+          "key": "vehicle",
+          "type": "string",
+          "label": {
+            "en": "Vehicle name",
+            "fr": "Nom du véhicule",
+            "de": "Fahrzeugname",
+            "es": "Nombre del vehículo"
+          }
+        },
+        {
+          "key": "locked",
+          "type": "boolean",
+          "label": { "en": "Locked", "fr": "Verrouillé", "de": "Verriegelt", "es": "Cerrado" }
+        },
+        {
+          "key": "engine_running",
+          "type": "boolean",
+          "label": {
+            "en": "Engine running",
+            "fr": "Moteur en marche",
+            "de": "Motor läuft",
+            "es": "Motor en marcha"
+          }
+        },
+        {
+          "key": "doors_open",
+          "type": "boolean",
+          "label": {
+            "en": "A door is open",
+            "fr": "Une porte est ouverte",
+            "de": "Eine Tür ist offen",
+            "es": "Una puerta está abierta"
+          }
+        },
+        {
+          "key": "windows_open",
+          "type": "boolean",
+          "label": {
+            "en": "A window is open",
+            "fr": "Une fenêtre est ouverte",
+            "de": "Ein Fenster ist offen",
+            "es": "Una ventanilla está abierta"
+          }
+        },
+        {
+          "key": "fuel_level",
+          "type": "number",
+          "label": {
+            "en": "Fuel level (%)",
+            "fr": "Niveau de carburant (%)",
+            "de": "Tankfüllstand (%)",
+            "es": "Nivel de combustible (%)"
+          }
+        },
+        {
+          "key": "battery_level",
+          "type": "number",
+          "label": {
+            "en": "Battery level (%)",
+            "fr": "Niveau de batterie (%)",
+            "de": "Akkustand (%)",
+            "es": "Nivel de batería (%)"
+          }
+        },
+        {
+          "key": "charging",
+          "type": "boolean",
+          "label": { "en": "Charging", "fr": "En charge", "de": "Lädt", "es": "Cargando" }
+        },
+        {
+          "key": "range",
+          "type": "number",
+          "label": {
+            "en": "Range (mi or km)",
+            "fr": "Autonomie (mi ou km)",
+            "de": "Reichweite (mi oder km)",
+            "es": "Autonomía (mi o km)"
+          }
+        },
+        {
+          "key": "odometer",
+          "type": "number",
+          "label": {
+            "en": "Odometer (mi or km)",
+            "fr": "Kilométrage (mi ou km)",
+            "de": "Kilometerstand (mi oder km)",
+            "es": "Odómetro (mi o km)"
+          }
+        },
+        {
+          "key": "latitude",
+          "type": "number",
+          "label": { "en": "Latitude", "fr": "Latitude", "de": "Breitengrad", "es": "Latitud" }
+        },
+        {
+          "key": "longitude",
+          "type": "number",
+          "label": { "en": "Longitude", "fr": "Longitude", "de": "Längengrad", "es": "Longitud" }
+        }
+      ]
+    }
+  ],
+  "widgets": [
+    {
+      "key": "vehicle",
+      "label": {
+        "en": "Toyota vehicle",
+        "fr": "Véhicule Toyota",
+        "de": "Toyota-Fahrzeug",
+        "es": "Vehículo Toyota"
+      },
+      "description": {
+        "en": "Fuel or battery, range, locks, doors and quick commands of one vehicle.",
+        "fr": "Carburant ou batterie, autonomie, verrous, portes et commandes rapides d'un véhicule.",
+        "de": "Tank oder Akku, Reichweite, Schlösser, Türen und Schnellbefehle eines Fahrzeugs.",
+        "es": "Combustible o batería, autonomía, cierres, puertas y órdenes rápidas de un vehículo."
+      },
+      "icon": "truck",
+      "action_timeout_seconds": 60,
+      "settings": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Vehicle", "fr": "Véhicule", "de": "Fahrzeug", "es": "Vehículo" },
+          "required": true
+        }
+      ]
+    }
+  ]
+}
