@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-28
+
 ### Added
 
 - First version of the Toyota North America integration (United States and
@@ -30,4 +32,5 @@ the notes of the version's GitHub Release.
 - Configuration actions: refresh the vehicles now, sign out.
 - English, French, German and Spanish texts and documentation.
 
-[Unreleased]: https://github.com/gboulvin/Gladys-Toyota-North-America/commits/main
+[Unreleased]: https://github.com/gboulvin/Gladys-Toyota-North-America/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/gboulvin/Gladys-Toyota-North-America/releases/tag/v1.0.0

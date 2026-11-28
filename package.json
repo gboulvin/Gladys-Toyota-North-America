@@ -1,6 +1,6 @@
 {
   "name": "gladys-toyota-north-america",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Gladys Assistant external integration for Toyota North America vehicles (Toyota app connected services).",
   "type": "module",
