@@ -191,7 +191,7 @@ export function createFakeToyota({ requireCode = true, vehicles } = {}) {
     const headers = Object.fromEntries(
       Object.entries(init.headers ?? {}).map(([key, value]) => [key.toLowerCase(), value]),
     );
-    server.requests.push({ method, url, headers, body: init.body });
+    server.requests.push({ method, url, headers, body: init.body, signal: init.signal });
     if (url === AUTHENTICATE_URL) {
       return authenticate(init.body);
     }

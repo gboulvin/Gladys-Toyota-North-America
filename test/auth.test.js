@@ -119,3 +119,14 @@ test('the password and the code are never sent anywhere but the sign-in endpoint
     }
   }
 });
+
+test('every sign-in request carries a deadline, so a silent server cannot block the integration', async () => {
+  const toyota = createFakeToyota();
+  const auth = new ToyotaAuth({ fetch: toyota.fetch });
+  await auth.startLogin('jane@example.com', 'secret');
+  await auth.verifyCode(CODE);
+  assert.ok(toyota.requests.length >= 3, 'authenticate, authorize and token requests');
+  for (const request of toyota.requests) {
+    assert.ok(request.signal instanceof AbortSignal, `${request.method} ${request.url}`);
+  }
+});

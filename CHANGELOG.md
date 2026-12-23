@@ -10,6 +10,10 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Fixed
+
+- A Toyota sign-in server that never answers no longer blocks the integration for up to five minutes: every sign-in request now gives up after 15 seconds.
+
 ## [1.0.0] - 2026-11-28
 
 ### Added
