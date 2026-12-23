@@ -31,6 +31,9 @@ const REDIRECT_URI = 'com.toyota.oneapp:/oauth2Callback';
 const MAX_TREE_STEPS = 15;
 // Refresh the access token a bit before it really expires.
 const EXPIRY_MARGIN_MS = 60 * 1000;
+// Deadline of every sign-in request: `fetch` alone waits up to 5 minutes for a
+// silent server.
+const REQUEST_TIMEOUT_MS = 15_000;
 
 export class ToyotaAuthError extends Error {
   constructor(message, code = 'auth_failed') {
@@ -116,6 +119,11 @@ export class ToyotaAuth {
     this.refreshing = null;
   }
 
+  /** Every sign-in request, with a deadline. */
+  send(url, options) {
+    return this.fetch(url, { ...options, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+  }
+
   isLoggedIn() {
     return Boolean(this.session?.refresh_token);
   }
@@ -174,7 +182,7 @@ export class ToyotaAuth {
       if (fillCallbacks(step, values)) {
         return { pending: step };
       }
-      const response = await this.fetch(AUTHENTICATE_URL, {
+      const response = await this.send(AUTHENTICATE_URL, {
         method: 'POST',
         headers: {
           'Accept-API-Version': 'resource=2.1, protocol=1.0',
@@ -205,7 +213,7 @@ export class ToyotaAuth {
       code_challenge: 'plain',
       code_challenge_method: 'plain',
     });
-    const response = await this.fetch(`${AUTHORIZE_URL}?${query}`, {
+    const response = await this.send(`${AUTHORIZE_URL}?${query}`, {
       headers: {
         'Accept-API-Version': 'resource=2.1, protocol=1.0',
         Cookie: `iPlanetDirectoryPro=${tokenId}`,
@@ -226,7 +234,7 @@ export class ToyotaAuth {
   }
 
   async requestTokens(grant) {
-    const response = await this.fetch(ACCESS_TOKEN_URL, {
+    const response = await this.send(ACCESS_TOKEN_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
